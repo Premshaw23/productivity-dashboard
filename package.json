@@ -1,0 +1,12 @@
+{
+  "name": "my-desktop-widget",
+  "version": "1.0.0",
+  "description": "Always-on-top desktop todo widget",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "dependencies": {
+    "electron": "^41.2.0"
+  }
+}
