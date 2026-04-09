@@ -1,6 +1,75 @@
 const { app, BrowserWindow, ipcMain, screen, Tray, Menu, nativeImage, globalShortcut } = require('electron')
+const { Notification } = require('electron')
 const path = require('path')
 const fs = require('fs')
+
+// --- Notification/Reminder Logic ---
+let reminderTimers = {}
+
+function scheduleReminder(todo) {
+  if (!todo || !todo.deadline || todo.done) return
+  const now = Date.now()
+  const timeUntil = todo.deadline - now - (todo.reminderMinutes ? todo.reminderMinutes * 60000 : 600000) // default 10 min before
+  if (timeUntil < 0) return // already passed
+  // Clear any previous
+  if (reminderTimers[todo.id]) clearTimeout(reminderTimers[todo.id])
+  reminderTimers[todo.id] = setTimeout(() => {
+    sendReminderNotification(todo)
+    // If repeatEveryMin is set, repeat every X min until acknowledged
+    if (todo.repeatEveryMin && !todo.done) {
+      reminderTimers[todo.id] = setInterval(() => {
+        sendReminderNotification(todo)
+      }, todo.repeatEveryMin * 60000)
+    }
+  }, timeUntil)
+}
+
+function cancelReminder(todoId) {
+  if (reminderTimers[todoId]) {
+    clearTimeout(reminderTimers[todoId])
+    clearInterval(reminderTimers[todoId])
+    delete reminderTimers[todoId]
+  }
+}
+
+function sendReminderNotification(todo) {
+  if (!todo) return
+  // Electron Notification API robust check
+  try {
+    if (Notification.isSupported && Notification.isSupported()) {
+      const notif = new Notification({
+        title: 'Task Reminder',
+        body: `${todo.title}${todo.desc ? ': ' + todo.desc : ''}`,
+        silent: false
+      })
+      notif.show()
+    } else {
+      // fallback: show dialog
+      const { dialog } = require('electron')
+      dialog.showMessageBox({
+        type: 'info',
+        title: 'Task Reminder',
+        message: `${todo.title}${todo.desc ? ': ' + todo.desc : ''}`
+      })
+    }
+  } catch (e) {
+    // fallback: show dialog
+    const { dialog } = require('electron')
+    dialog.showMessageBox({
+      type: 'info',
+      title: 'Task Reminder',
+      message: `${todo.title}${todo.desc ? ': ' + todo.desc : ''}`
+    })
+  }
+}
+
+// IPC: schedule/cancel reminders from renderer
+ipcMain.handle('schedule-reminder', (_, todo) => {
+  scheduleReminder(todo)
+})
+ipcMain.handle('cancel-reminder', (_, todoId) => {
+  cancelReminder(todoId)
+})
 
 const dataFile = path.join(app.getPath('userData'), 'widget-data.json')
 

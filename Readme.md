@@ -59,6 +59,9 @@ Track your tasks with priority and completion status.
 - Mark tasks as completed
 - Filter tasks by status
 
+- **Set reminders with push notifications**
+- **Repeat reminders until acknowledged**
+
 ### Task input format:
 Use a pipe (`|`) to separate title and description.
 
@@ -66,6 +69,28 @@ Use a pipe (`|`) to separate title and description.
 ```text
 Buy groceries | Get milk, eggs, and bread
 ```
+
+### Reminder & Notification Options
+
+When adding a task, you can:
+
+- Set a **deadline** (date/time)
+- Set a **reminder** (minutes before deadline, default 10)
+- Set a **repeat interval** (minutes, optional)
+
+**How it works:**
+
+- The app will push a native notification at the reminder time before the deadline.
+- If you set a repeat interval, it will keep notifying you every X minutes until you mark the task as done.
+- Marking the task as done or deleting it will stop notifications.
+
+**Example:**
+
+- Deadline: 3:00pm
+- Reminder: 10 min before
+- Repeat: every 5 min
+
+You will get a notification at 2:50pm, and every 5 min after, until you check off the task.
 
 ### Priority options:
 
