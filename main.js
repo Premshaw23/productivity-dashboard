@@ -15,7 +15,7 @@ function createWindow() {
     height: Math.floor(height * 0.7),
     center: true,
     frame: false,
-    icon: path.join(__dirname, 'favicon.ico'),
+    icon: path.join(__dirname, 'icon.ico'),
     transparent: false,
     resizable: true,
     minimizable: true,
@@ -35,7 +35,7 @@ function createWindow() {
 }
 
 function createTray() {
-  const iconPath = path.join(__dirname, 'favicon.ico')
+  const iconPath = path.join(__dirname, 'icon.ico')
   tray = new Tray(iconPath)
   tray.setToolTip('My Widget')
   
